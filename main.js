@@ -1,9 +1,37 @@
-const { app, BrowserWindow, ipcMain,  dialog } = require('electron/main')
+const { app, BrowserWindow, ipcMain } = require('electron/main')
 const log = require('electron-log')
-let fs = require('fs');
-const { autoUpdater } = require('electron-updater');
-const { ipcRenderer } = require('electron');
+const { autoUpdater } = require('electron-updater')
 
+// 업데이터 로깅 설정
+autoUpdater.logger = log
+autoUpdater.logger.transports.file.level = 'info'
+
+// 업데이트 검증 설정
+autoUpdater.setFeedURL({
+  provider: 'github',
+  owner: 'neohum',
+  repo: 'schoolinker_update',
+  verifyUpdateCodeSignature: true,
+  token: process.env.GH_TOKEN,
+})
+
+// 업데이트 이벤트 핸들링
+autoUpdater.on('update-available', (info) => {
+  log.info('Update available:', info.version)
+})
+
+autoUpdater.on('update-downloaded', (info) => {
+  log.info('Update downloaded:', info.version)
+})
+
+autoUpdater.on('error', (err) => {
+  log.error('Update error:', err)
+})
+
+// 앱 시작시 업데이트 체크
+app.on('ready', () => {
+  autoUpdater.checkForUpdatesAndNotify()
+})
 
 
 
@@ -68,37 +96,8 @@ ipcMain.on('saveData', (event, data) => {
 
 
 
-autoUpdater.on('checking-for-update', () => {
-  log.info('Checking for update...')
-})
-
-autoUpdater.on('update-available', (info) => {
-  log.info('Update available.')
-})
-autoUpdater.on('update-not-available', (info) => {
-  log.info('Update not available.')
-})
-autoUpdater.on('error', (err) => {
-  log.info('Error in auto-updater. ' + err)
-})
-
-autoUpdater.on('download-progress', (progressObj) => {
-  let log_message = "Download speed: " + progressObj.bytesPerSecond
-  log_message = log_message + ' - Downloaded ' + progressObj.percent + '%'
-  log_message = log_message + ' (' + progressObj.transferred + "/" + progressObj.total + ')'
-  log.info(log_message)
-})
-
-autoUpdater.on('update-downloaded', (info) => {
-  log.info('Update downloaded')
-  autoUpdater.quitAndInstall()
-})
-
 app.whenReady().then(() => {
   createWindow()
-
-  autoUpdater.checkForUpdates()
-
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) {
