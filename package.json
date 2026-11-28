@@ -17,7 +17,10 @@
     "build:win": "npm run build:win32 && npm run build:win64",
     "build:win32": "electron-builder --win portable --ia32",
     "build:win64": "electron-builder --win portable --x64",
-    "deploy:win64": "electron-builder build --win --publish always"
+    "deploy:win64": "electron-builder build --win --publish always",
+    "publish:win": "electron-builder build --win -p always",
+    "publish:win32": "electron-builder build --win --ia32 -p always",
+    "publish:win64": "electron-builder build --win --x64 -p always"
   },
   "build": {
     "productName": "schoolinker",
@@ -41,22 +44,27 @@
           ]
         }
       ],
-      "icon": "resources/icon.ico"
+      "icon": "resources/icon.ico",
+      "artifactName": "${productName}-Setup-${version}.${ext}"
     },
     "publish": [
       {
         "provider": "github",
         "owner": "neohum",
-        "channel": "latest",
-        "releaseType": "release",
         "repo": "schoolinker_update",
-        "publishAutoUpdate": true
+        "channel": "latest",
+        "publishAutoUpdate": true,
+        "private": false,
+        "token": "${env:GH_TOKEN}",
+        "releaseType": "draft"
       }
     ],
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true
+      "createDesktopShortcut": true,
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": true
     },
     "directories": {
       "buildResources": "./resources/installer/",
